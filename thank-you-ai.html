@@ -118,7 +118,7 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
       <p><strong style="color:#ff4444">VIDEO OBBLIGATORIO</strong><br/>Clicca il bottone qui sotto e guarda il video (sono solo 5 MINUTI!) che &egrave; fondamentale per preparare la consulenza strategica AI con Davide Caiazzo.</p>
     </div>
-    <button class="modal-btn" onclick="document.getElementById('callModal').style.display='none'" style="margin-top:32px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Ho capito, guardo il Video</button>
+    <button class="modal-btn" onclick="document.getElementById('callModal').style.display='none'; const player=document.getElementById('dcaConferma'); player.src=player.dataset.src" style="margin-top:32px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Ho capito, guardo il Video</button>
   </div>
 </div>
 
@@ -130,7 +130,7 @@
 
     <!-- VIDEO -->
     <div class="video-wrap">
-      <iframe title="Come prepararti alla call AI" style="display:block;width:100%;aspect-ratio:16/9;border:0" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" src="https://commercialista-ai.davidecaiazzo.it/dc-academy/video/conferma-ai"></iframe>
+      <iframe title="Come prepararti alla call AI" style="display:block;width:100%;aspect-ratio:16/9;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" id="dcaConferma" data-src="https://commercialista-ai.davidecaiazzo.it/dc-academy/video/conferma-ai"></iframe>
     </div>
 
     <!-- CARDS -->
