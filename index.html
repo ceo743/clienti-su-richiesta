@@ -356,6 +356,7 @@
         <input type="checkbox" id="fieldMarketing" style="margin-top:3px;accent-color:#D4AF37;width:16px;height:16px;flex-shrink:0"/>
         <span style="font-size:11px;color:rgba(255,255,255,0.3);line-height:1.5">Acconsento a ricevere comunicazioni commerciali via email (facoltativo)</span>
       </label>
+      <p id="erroreInvio" role="alert" hidden>Iscrizione non confermata. Riprova tra poco.</p>
       <p id="formError" style="color:#ff4444;font-size:12px;text-align:center;display:none">Compila tutti i campi e accetta la privacy policy</p>
       <p id="formErrorEmail" style="color:#ff4444;font-size:12px;text-align:center;display:none">Inserisci un indirizzo email valido (es. nome@email.com)</p>
       <p id="formErrorPhone" style="color:#ff4444;font-size:12px;text-align:center;display:none">Inserisci un numero di telefono valido (minimo 8 cifre)</p>
@@ -1143,8 +1144,11 @@ function cleanPhone(phone) {
   return phone.replace(/[\s\-\(\)\.]/g, '').replace(/^(\+?\d+)/, '$1');
 }
 
-function submitForm(e) {
+let invioInCorso = false;
+const richiestaVideo = crypto.randomUUID().replaceAll('-', '');
+async function submitForm(e) {
   e.preventDefault();
+  if (invioInCorso) return;
   const f = document.getElementById('fieldName'),
         l = document.getElementById('fieldSurname'),
         m = document.getElementById('fieldEmail'),
@@ -1180,16 +1184,44 @@ function submitForm(e) {
     showExpiredSection();
     return;
   }
-  // Solo per nuovi utenti: invia a Zapier
+  const modulo = e.currentTarget;
+  const pulsante = modulo.querySelector('button[type="submit"]');
+  const dati = {name: f.value.trim() + ' ' + l.value.trim(), email: m.value.trim().toLowerCase(),
+    phone: cleanPhone(p.value), company: document.getElementById('fieldCompany').value.trim()};
+  const stato = document.getElementById('erroreInvio');
+  stato.hidden = true;
+  invioInCorso = true;
+  if (pulsante) pulsante.disabled = true;
+  let ricevuta;
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(), 12000);
+  try {
+    const risposta = await fetch('https://commercialista-ai.davidecaiazzo.it/dc-academy/video/videolezione/iscrizione', {
+      method: 'POST', credentials: 'omit', signal: controller.signal,
+      body: new URLSearchParams({...dati, privacy:'1', nonce:richiestaVideo,
+        marketing: document.getElementById('fieldMarketing').checked ? '1' : '0'})
+    });
+    if (!risposta.ok) throw new Error();
+    ricevuta = (await risposta.json()).ricevuta;
+    if (!/^[a-f0-9]{64}$/.test(ricevuta)) throw new Error();
+  } catch {
+    stato.hidden = false;
+    return;
+  } finally {
+    clearTimeout(timeout);
+    invioInCorso = false;
+    if (pulsante) pulsante.disabled = false;
+  }
+  // Il flusso preesistente continua una sola volta, dopo la conferma del CRM.
   fetch('https://hooks.zapier.com/hooks/catch/6421650/unehste/', {
     method: 'POST',
-    body: new URLSearchParams({ name: f.value.trim() + ' ' + l.value.trim(), email: m.value.trim().toLowerCase(), phone: cleanPhone(p.value), company: document.getElementById('fieldCompany').value.trim() || 'N/A' })
+    body: new URLSearchParams({...dati, company:dati.company || 'N/A'})
   }).catch(() => {});
   // Nuova sessione: salva su tutti i layer con fingerprint
   const sessionData = {
     timestamp: Date.now(),
-    name: f.value + ' ' + l.value,
-    email: m.value,
+    name: dati.name,
+    email: dati.email,
     fp: getFingerprint()
   };
   // Fetch IP e salva
@@ -1199,7 +1231,7 @@ function submitForm(e) {
   }).catch(() => {
     saveSessionAll(sessionData);
   });
-  window.dispatchEvent(new Event("dca-iscrizione"));
+  window.dispatchEvent(new CustomEvent("dca-iscrizione",{detail:ricevuta}));
   saveSessionAll(sessionData); // salva subito, IP si aggiunge dopo
   // Show video section
   showVideoSection();
@@ -1240,6 +1272,6 @@ if (!localStorage.getItem('cookieChoice')) document.getElementById('cookieBanner
 <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
 <!-- DC Academy Chatbot Widget -->
 <script src="https://dc-chatbot-vswb.onrender.com/widget.js" data-bot="linkedin" data-auto-open="false"></script>
-<script data-iscrizione data-calendly src="https://commercialista-ai.davidecaiazzo.it/static/dca_eventi.js"></script>
+<script data-iscrizione data-calendly src="https://commercialista-ai.davidecaiazzo.it/static/dca_eventi.js?v=crm1"></script>
 </body>
 </html>
