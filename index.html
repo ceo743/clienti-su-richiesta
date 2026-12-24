@@ -1139,7 +1139,7 @@ function isValidPhone(phone) {
 }
 
 function cleanPhone(phone) {
-  // Restituisce il telefono pulito per l'invio a Zapier
+  // Restituisce il telefono pulito per l'invio al programma
   return phone.replace(/[\s\-\(\)\.]/g, '').replace(/^(\+?\d+)/, '$1');
 }
 
@@ -1168,7 +1168,7 @@ function submitForm(e) {
     return;
   }
   document.getElementById('formError').style.display = 'none';
-  // Se esiste già una sessione (attiva o scaduta), NON inviare a Zapier
+  // Se esiste già una sessione (attiva o scaduta), NON inviare
   const existingSession = getSession();
   if (existingSession && (existingSession.timestamp + ACCESS_DURATION) > Date.now()) {
     // Sessione ancora valida, mostra video senza resettare il timer
@@ -1176,12 +1176,12 @@ function submitForm(e) {
     return;
   }
   if (existingSession) {
-    // Sessione scaduta: mostra sezione scaduto, NON re-inviare a Zapier
+    // Sessione scaduta: mostra sezione scaduto, NON re-inviare
     showExpiredSection();
     return;
   }
-  // Solo per nuovi utenti: invia a Zapier
-  fetch('https://hooks.zapier.com/hooks/catch/6421650/unehste/', {
+  // Solo per nuovi utenti: invia al nostro programma
+  fetch('https://commercialista-ai.davidecaiazzo.it/dc-academy/modulo/clienti', {
     method: 'POST',
     body: new URLSearchParams({ name: f.value.trim() + ' ' + l.value.trim(), email: m.value.trim().toLowerCase(), phone: cleanPhone(p.value), company: document.getElementById('fieldCompany').value.trim() || 'N/A' })
   }).catch(() => {});
